@@ -1,6 +1,9 @@
-import { api, authApi, refreshSession } from "./api";
+import axios from "axios";
+import { api, authApi, refreshSession, clearSession } from "./api";
 
 import type { AuthResponse, AuthUser, LoginRequest } from "../types/auth";
+
+import type { ChangePasswordRequest } from "../types/user";
 
 export const authService = {
   async login(data: LoginRequest): Promise<AuthResponse> {
@@ -21,5 +24,26 @@ export const authService = {
 
   async logout(): Promise<void> {
     await authApi.post("/auth/logout");
+  },
+
+  async changePassword(data: ChangePasswordRequest): Promise<void> {
+    let session: AuthResponse;
+
+    try {
+      session = await refreshSession();
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        clearSession();
+        window.dispatchEvent(new Event("auth:expired"));
+      }
+
+      throw error;
+    }
+
+    await authApi.post("/auth/change-password", data, {
+      headers: {
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+    });
   },
 };

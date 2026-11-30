@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-
 import type { ReactNode } from "react";
 
 import { AuthContext } from "./authContext";
-
 import { authService } from "../services/authService";
-
 import { clearSession, setAccessToken } from "../services/api";
 
 import type { AuthUser, LoginRequest, Role } from "../types/auth";
+
+import type { ChangePasswordRequest } from "../types/user";
 
 interface AuthProviderProps {
   children: ReactNode;
@@ -16,7 +15,6 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<AuthUser | null>(null);
-
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -37,7 +35,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
     };
 
     window.addEventListener("auth:expired", handleExpired);
-
     window.addEventListener("auth:refreshed", handleRefreshed);
 
     const initializeAuth = async () => {
@@ -65,7 +62,6 @@ export function AuthProvider({ children }: AuthProviderProps) {
       active = false;
 
       window.removeEventListener("auth:expired", handleExpired);
-
       window.removeEventListener("auth:refreshed", handleRefreshed);
     };
   }, []);
@@ -74,9 +70,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const response = await authService.login(data);
 
     clearSession();
-
     setAccessToken(response.accessToken);
-
     setUser(response.user);
   }, []);
 
@@ -84,8 +78,20 @@ export function AuthProvider({ children }: AuthProviderProps) {
     await authService.logout();
 
     clearSession();
-
     setUser(null);
+  }, []);
+
+  const changePassword = useCallback(async (data: ChangePasswordRequest) => {
+    await authService.changePassword(data);
+
+    clearSession();
+    setUser(null);
+
+    try {
+      await authService.logout();
+    } catch {
+      return;
+    }
   }, []);
 
   const hasRole = useCallback(
@@ -107,6 +113,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         isAuthenticated: user !== null,
         login,
         logout,
+        changePassword,
         hasRole,
       }}
     >
