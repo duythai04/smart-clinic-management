@@ -1,9 +1,7 @@
 import { UsersRound, LoaderCircle } from "lucide-react";
-
 import RoleBadge from "./RoleBadge";
 import UserStatusBadge from "./UserStatusBadge";
 import UserActionMenu from "./UserActionMenu";
-
 import type { User } from "../../types/user";
 
 interface Props {
@@ -12,6 +10,9 @@ interface Props {
   currentUserId?: number;
   onView: (user: User) => void;
   onEdit: (user: User) => void;
+  onUpdateRoles: (user: User) => void;
+  onResetPassword: (user: User) => void;
+  onUpdateStatus: (user: User) => void;
 }
 
 function getInitials(fullName: string) {
@@ -47,6 +48,9 @@ export default function UserTable({
   currentUserId,
   onView,
   onEdit,
+  onUpdateRoles,
+  onResetPassword,
+  onUpdateStatus,
 }: Props) {
   if (loading) {
     return (
@@ -155,8 +159,13 @@ export default function UserTable({
 
               <td className="px-5 py-5 text-center">
                 <UserActionMenu
+                  user={user}
+                  currentUserId={currentUserId}
                   onView={() => onView(user)}
                   onEdit={() => onEdit(user)}
+                  onUpdateRoles={() => onUpdateRoles(user)}
+                  onResetPassword={() => onResetPassword(user)}
+                  onUpdateStatus={() => onUpdateStatus(user)}
                 />
               </td>
             </tr>

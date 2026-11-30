@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { AlertCircle, RefreshCw, ShieldCheck, UserPlus } from "lucide-react";
-
 import UserStats from "../../components/users/UserStats";
 import UserFilters from "../../components/users/UserFilters";
 import UserTable from "../../components/users/UserTable";
 import UserPagination from "../../components/users/UserPagination";
 import UserForm from "../../components/users/UserForm";
 import UserDetailModal from "../../components/users/UserDetailModal";
-
+import UserStatusModal from "../../components/users/UserStatusModal";
+import UpdateRolesModal from "../../components/users/UpdateRolesModal";
+import ResetPasswordModal from "../../components/users/ResetPasswordModal";
 import { useUsers } from "../../hooks/useUsers";
 import { useAuth } from "../../hooks/useAuth";
-
 import type { User } from "../../types/user";
 
 type UserModal =
   | { type: "create" }
   | { type: "edit"; user: User }
   | { type: "detail"; userId: number }
+  | { type: "status"; user: User }
+  | { type: "roles"; user: User }
+  | { type: "reset-password"; user: User }
   | null;
 
 export default function UsersPage() {
@@ -70,6 +73,33 @@ export default function UsersPage() {
     setModal({
       type: "detail",
       userId: selectedUser.id,
+    });
+  }
+
+  function handleUpdateStatus(selectedUser: User) {
+    if (selectedUser.id === user?.id) return;
+
+    setModal({
+      type: "status",
+      user: selectedUser,
+    });
+  }
+
+  function handleUpdateRoles(selectedUser: User) {
+    if (selectedUser.id === user?.id) return;
+
+    setModal({
+      type: "roles",
+      user: selectedUser,
+    });
+  }
+
+  function handleResetPassword(selectedUser: User) {
+    if (selectedUser.id === user?.id) return;
+
+    setModal({
+      type: "reset-password",
+      user: selectedUser,
     });
   }
 
@@ -184,6 +214,9 @@ export default function UsersPage() {
               currentUserId={user?.id}
               onView={handleView}
               onEdit={handleEdit}
+              onUpdateRoles={handleUpdateRoles}
+              onResetPassword={handleResetPassword}
+              onUpdateStatus={handleUpdateStatus}
             />
 
             <UserPagination
@@ -217,6 +250,36 @@ export default function UsersPage() {
           userId={modal.userId}
           onClose={closeModal}
           onEdit={handleEdit}
+        />
+      )}
+
+      {modal?.type === "status" && (
+        <UserStatusModal
+          key={modal.user.id}
+          user={modal.user}
+          currentUserId={user?.id}
+          onClose={closeModal}
+          onSuccess={handleSuccess}
+        />
+      )}
+
+      {modal?.type === "roles" && (
+        <UpdateRolesModal
+          key={modal.user.id}
+          user={modal.user}
+          currentUserId={user?.id}
+          onClose={closeModal}
+          onSuccess={handleSuccess}
+        />
+      )}
+
+      {modal?.type === "reset-password" && (
+        <ResetPasswordModal
+          key={modal.user.id}
+          user={modal.user}
+          currentUserId={user?.id}
+          onClose={closeModal}
+          onSuccess={handleSuccess}
         />
       )}
     </div>
